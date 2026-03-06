@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gallery Image Generator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: linear-gradient(to right, #34d399, #d1fae5);
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #065f46;
+            margin-bottom: 20px;
+        }
+        .instructions {
+            background: #d1fae5;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border-left: 4px solid #059669;
+        }
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(3, 256px);
+            gap: 20px;
+            justify-content: center;
+            margin: 30px 0;
+        }
+        canvas {
+            border: 2px solid #065f46;
+            padding: 4px;
+            background: white;
+        }
+        .download-btn {
+            background: #059669;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px auto;
+            display: block;
+        }
+        .download-btn:hover {
+            background: #047857;
+        }
+        .btn-container {
+            text-align: center;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 Gallery Image Generator</h1>
+        
+        <div class="instructions">
+            <strong>Instructions:</strong>
+            <ol>
+                <li>Click "Download All Images" to save all 9 images</li>
+                <li>Create a "gallery" folder in your project</li>
+                <li>Save the images as image1.jpg through image9.jpg</li>
+                <li>Use them in your gallery.html file with the Tailwind classes shown in your tutorial</li>
+            </ol>
+        </div>
+
+        <div class="gallery" id="gallery"></div>
+
+        <div class="btn-container">
+            <button class="download-btn" onclick="downloadAllImages()">Download All Images</button>
+        </div>
+    </div>
+
+    <script>
+        const designs = [
+            // Image 1: Gradient Circles
+            (ctx, w, h) => {
+                const grad = ctx.createRadialGradient(w/2, h/2, 0, w/2, h/2, w/2);
+                grad.addColorStop(0, '#f59e0b');
+                grad.addColorStop(0.5, '#ec4899');
+                grad.addColorStop(1, '#8b5cf6');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, w, h);
+                
+                for(let i = 0; i < 5; i++) {
+                    ctx.beginPath();
+                    ctx.arc(w/2, h/2, (i+1)*25, 0, Math.PI * 2);
+                    ctx.strokeStyle = `rgba(255,255,255,${0.3-i*0.05})`;
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+                }
+            },
+            
+            // Image 2: Geometric Triangles
+            (ctx, w, h) => {
+                ctx.fillStyle = '#1e40af';
+                ctx.fillRect(0, 0, w, h);
+                
+                const colors = ['#60a5fa', '#3b82f6', '#2563eb', '#93c5fd'];
+                for(let i = 0; i < 12; i++) {
+                    ctx.fillStyle = colors[i % colors.length];
+                    ctx.beginPath();
+                    const x = (i % 4) * 64;
+                    const y = Math.floor(i / 4) * 85;
+                    ctx.moveTo(x, y);
+                    ctx.lineTo(x + 64, y);
+                    ctx.lineTo(x + 32, y + 85);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            },
+            
+            // Image 3: Wave Pattern
+            (ctx, w, h) => {
+                const grad = ctx.createLinearGradient(0, 0, 0, h);
+                grad.addColorStop(0, '#06b6d4');
+                grad.addColorStop(1, '#0891b2');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, w, h);
+                
+                ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+                ctx.lineWidth = 3;
+                for(let i = 0; i < 8; i++) {
+                    ctx.beginPath();
+                    for(let x = 0; x <= w; x += 5) {
+                        const y = h/2 + Math.sin((x + i * 30) * 0.02) * 40 + i * 10;
+                        if(x === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.stroke();
+                }
+            },
+            
+            // Image 4: Squares Grid
+            (ctx, w, h) => {
+                ctx.fillStyle = '#7c3aed';
+                ctx.fillRect(0, 0, w, h);
+                
+                const colors = ['#a78bfa', '#8b5cf6', '#7c3aed', '#6d28d9'];
+                for(let y = 0; y < 8; y++) {
+                    for(let x = 0; x < 8; x++) {
+                        if((x + y) % 2 === 0) {
+                            ctx.fillStyle = colors[(x + y) % colors.length];
+                            ctx.fillRect(x * 32, y * 32, 32, 32);
+                        }
+                    }
+                }
+            },
+            
+            // Image 5: Sunset Gradient
+            (ctx, w, h) => {
+                const grad = ctx.createLinearGradient(0, 0, 0, h);
+                grad.addColorStop(0, '#fbbf24');
+                grad.addColorStop(0.4, '#f59e0b');
+                grad.addColorStop(0.7, '#dc2626');
+                grad.addColorStop(1, '#991b1b');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, w, h);
+                
+                // Sun
+                ctx.fillStyle = 'rgba(255,255,255,0.9)';
+                ctx.beginPath();
+                ctx.arc(w/2, h/3, 40, 0, Math.PI * 2);
+                ctx.fill();
+            },
+            
+            // Image 6: Concentric Squares
+            (ctx, w, h) => {
+                ctx.fillStyle = '#10b981';
+                ctx.fillRect(0, 0, w, h);
+                
+                const colors = ['#34d399', '#10b981', '#059669', '#047857'];
+                for(let i = 0; i < 8; i++) {
+                    const size = (8 - i) * 32;
+                    ctx.fillStyle = colors[i % colors.length];
+                    ctx.fillRect((w - size)/2, (h - size)/2, size, size);
+                }
+            },
+            
+            // Image 7: Radial Lines
+            (ctx, w, h) => {
+                const grad = ctx.createRadialGradient(w/2, h/2, 0, w/2, h/2, w/2);
+                grad.addColorStop(0, '#fef3c7');
+                grad.addColorStop(1, '#f59e0b');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, w, h);
+                
+                ctx.strokeStyle = 'rgba(217, 119, 6, 0.3)';
+                ctx.lineWidth = 2;
+                for(let i = 0; i < 24; i++) {
+                    ctx.beginPath();
+                    const angle = (i / 24) * Math.PI * 2;
+                    ctx.moveTo(w/2, h/2);
+                    ctx.lineTo(w/2 + Math.cos(angle) * w/2, h/2 + Math.sin(angle) * h/2);
+                    ctx.stroke();
+                }
+            },
+            
+            // Image 8: Dots Pattern
+            (ctx, w, h) => {
+                const grad = ctx.createLinearGradient(0, 0, w, h);
+                grad.addColorStop(0, '#ec4899');
+                grad.addColorStop(1, '#8b5cf6');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, w, h);
+                
+                ctx.fillStyle = 'rgba(255,255,255,0.6)';
+                for(let y = 10; y < h; y += 20) {
+                    for(let x = 10; x < w; x += 20) {
+                        ctx.beginPath();
+                        const radius = 3 + Math.sin((x + y) * 0.05) * 2;
+                        ctx.arc(x, y, radius, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+            },
+            
+            // Image 9: Diagonal Stripes
+            (ctx, w, h) => {
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(0, 0, w, h);
+                
+                const colors = ['#0ea5e9', '#0284c7', '#0369a1', '#075985'];
+                ctx.lineWidth = 15;
+                for(let i = -h; i < w + h; i += 30) {
+                    ctx.strokeStyle = colors[Math.floor(i / 30) % colors.length];
+                    ctx.beginPath();
+                    ctx.moveTo(i, 0);
+                    ctx.lineTo(i + h, h);
+                    ctx.stroke();
+                }
+            }
+        ];
+
+        function createImage(design, index) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 256;
+            canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+            
+            design(ctx, 256, 256);
+            
+            canvas.onclick = () => downloadImage(canvas, index);
+            canvas.style.cursor = 'pointer';
+            canvas.title = `Click to download image${index}.jpg`;
+            
+            return canvas;
+        }
+
+        function downloadImage(canvas, index) {
+            canvas.toBlob(blob => {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `image${index}.jpg`;
+                a.click();
+                URL.revokeObjectURL(url);
+            }, 'image/jpeg', 0.95);
+        }
+
+        function downloadAllImages() {
+            const canvases = document.querySelectorAll('canvas');
+            canvases.forEach((canvas, index) => {
+                setTimeout(() => {
+                    downloadImage(canvas, index + 1);
+                }, index * 200);
+            });
+        }
+
+        const gallery = document.getElementById('gallery');
+        designs.forEach((design, index) => {
+            gallery.appendChild(createImage(design, index + 1));
+        });
+    </script>
+</body>
+</html>
